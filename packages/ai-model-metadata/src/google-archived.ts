@@ -7,8 +7,45 @@
 import { KnownModelProvider, type ModelMetadata } from "./types.js";
 
 /**
- * - https://ai.google.dev/gemini-api/docs/models
- * - https://ai.google.dev/gemini-api/docs/pricing
+ * Levels of `gemini-3.8-flash`. Requests to `gemini-2.5-pro` are routed to that model.
+ * @see https://aistudio.google.com/docs/deprecations#gemini-2.5-pro-models
+ */
+const ROUTED_GEMINI_38_THINKING_LEVELS = {
+  minimal: "low",
+  low: "low",
+  medium: "medium",
+  high: "high",
+  max: "high",
+} satisfies ModelMetadata["thinkingLevels"];
+
+/**
+ * Levels of `gemini-3.5-flash-lite`. Requests to `gemini-2.5-flash` are routed to that model.
+ * @see https://aistudio.google.com/docs/deprecations#gemini-2.5-flash-models
+ */
+const ROUTED_GEMINI_35_FLASH_LITE_THINKING_LEVELS = {
+  minimal: "minimal",
+  low: "low",
+  medium: "medium",
+  high: "high",
+  max: "high",
+} satisfies ModelMetadata["thinkingLevels"];
+
+/**
+ * `gemini-2.5-flash-lite` accepts `low`, `medium` and `high`. Thinking is off unless a level is set.
+ * @see https://aistudio.google.com/docs/thinking#thinking-levels
+ */
+const GEMINI_25_FLASH_LITE_THINKING_LEVELS = {
+  minimal: "low",
+  low: "low",
+  medium: "medium",
+  high: "high",
+  max: "high",
+} satisfies ModelMetadata["thinkingLevels"];
+
+/**
+ * - https://aistudio.google.com/docs/models
+ * - https://aistudio.google.com/docs/pricing
+ * - https://aistudio.google.com/docs/deprecations
  */
 export const GOOGLE_GEMINI_ARCHIVED_MODELS = [
   /** This preview endpoint has been shut down, use `gemini-3.1-pro-preview` instead */
@@ -39,41 +76,31 @@ export const GOOGLE_GEMINI_ARCHIVED_MODELS = [
     provider: KnownModelProvider.GOOGLE,
     name: "gemini-2.5-pro",
     prefixes: ["gemini-2.5-pro"],
-    //
-    cost1MInputTokens: [
-      { gt: 200_000, price: 2.5 },
-      { gt: 0, price: 1.25 },
-    ],
-    cost1MOutputTokens: [
-      { gt: 200_000, price: 15 },
-      { gt: 0, price: 10 },
-    ],
-    cost1MCachedTokens: [
-      { gt: 200_000, price: 0.25 },
-      { gt: 0, price: 0.125 },
-    ],
+    // Routed to `gemini-3.8-flash` and billed at its promotional prices through December 31, 2026.
+    cost1MInputTokens: 0.75,
+    cost1MOutputTokens: 3.75,
+    cost1MCachedTokens: 0.075,
     cost1MCachedTokensWrite: 0,
     maxOutputTokens: 65_536,
     maxInputTokens: 1_048_576,
     //
-    thinkingBudgets: [128, 32768],
-    thinking: "force",
+    thinking: true,
+    thinkingLevels: ROUTED_GEMINI_38_THINKING_LEVELS,
   },
   {
     provider: KnownModelProvider.GOOGLE,
     name: "gemini-2.5-flash",
     prefixes: ["gemini-2.5-flash"],
-    //
+    // Routed to `gemini-3.5-flash-lite` and billed at its standard prices.
     cost1MInputTokens: 0.3,
     cost1MOutputTokens: 2.5,
     cost1MCachedTokens: 0.03,
     cost1MCachedTokensWrite: 0,
-
     maxOutputTokens: 65_536,
     maxInputTokens: 1_048_576,
     //
-    thinkingBudgets: [0, 24576],
     thinking: true,
+    thinkingLevels: ROUTED_GEMINI_35_FLASH_LITE_THINKING_LEVELS,
   },
   {
     provider: KnownModelProvider.GOOGLE,
@@ -82,13 +109,12 @@ export const GOOGLE_GEMINI_ARCHIVED_MODELS = [
     //
     cost1MInputTokens: 0.1,
     cost1MOutputTokens: 0.4,
-    cost1MCachedTokens: 0.03,
+    cost1MCachedTokens: 0.01,
     cost1MCachedTokensWrite: 0,
-
     maxOutputTokens: 65_536,
     maxInputTokens: 1_048_576,
     //
-    thinkingBudgets: [512, 24576],
     thinking: true,
+    thinkingLevels: GEMINI_25_FLASH_LITE_THINKING_LEVELS,
   },
 ] as const satisfies ModelMetadata[];

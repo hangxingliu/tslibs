@@ -12,15 +12,48 @@ import { ANTHROPIC_EFFORT_LEVELS, ANTHROPIC_EFFORT_PROP } from "./anthropic-comm
  * - https://platform.claude.com/docs/en/about-claude/pricing
  * - https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pricing
  *
- * `claude-mythos-5-1` and `claude-mythos-5` are limited to organizations verified through
- * Anthropic's verification programs. They share the prices, limits and effort levels of
- * `claude-fable-5-1` and `claude-fable-5`.
- * Cache reads on Fable 5.1 and Mythos 5.1 are 0.025x the input price. Cache reads on Opus 5.5
- * and Sonnet 5.5 are 0.05x. Every other model here uses the usual 0.1x multiplier.
+ * `claude-mythos-5-2`, `claude-mythos-5-1` and `claude-mythos-5` are limited to organizations
+ * verified through Anthropic's verification programs. They share the prices, limits and effort
+ * levels of `claude-fable-5-2`, `claude-fable-5-1` and `claude-fable-5`.
+ * Cache reads on Fable 5.2, Mythos 5.2, Fable 5.1 and Mythos 5.1 are 0.025x the input price.
+ * Cache reads on Opus 5.5 and Sonnet 5.5 are 0.05x. Every other model here uses the usual 0.1x
+ * multiplier.
  * `claude-haiku-5-5` uses a higher price for every token kind once the prompt exceeds 100,000
  * tokens. That prompt length includes cache reads and cache writes.
  */
 export const ANTHROPIC_MODELS = [
+  {
+    provider: KnownModelProvider.ANTHROPIC,
+    name: "claude-fable-5-2",
+    prefixes: ["claude-fable-5-2"],
+    //
+    cost1MInputTokens: 8,
+    cost1MOutputTokens: 40,
+    /** 0.025x the input price. The usual cache-read multiplier is 0.1x */
+    cost1MCachedTokens: 0.2,
+    cost1MCachedTokensWrite: { shortLife: 10, longLife: 16 },
+    maxInputTokens: 1_000_000,
+    maxOutputTokens: 128_000,
+    thinking: true,
+    thinkingLevels: ANTHROPIC_EFFORT_LEVELS,
+    thinkingLevelProps: ANTHROPIC_EFFORT_PROP,
+  },
+  {
+    provider: KnownModelProvider.ANTHROPIC,
+    name: "claude-mythos-5-2",
+    prefixes: ["claude-mythos-5-2"],
+    //
+    cost1MInputTokens: 8,
+    cost1MOutputTokens: 40,
+    /** 0.025x the input price, same as `claude-fable-5-2` */
+    cost1MCachedTokens: 0.2,
+    cost1MCachedTokensWrite: { shortLife: 10, longLife: 16 },
+    maxInputTokens: 1_000_000,
+    maxOutputTokens: 128_000,
+    thinking: true,
+    thinkingLevels: ANTHROPIC_EFFORT_LEVELS,
+    thinkingLevelProps: ANTHROPIC_EFFORT_PROP,
+  },
   {
     provider: KnownModelProvider.ANTHROPIC,
     name: "claude-opus-5-5",

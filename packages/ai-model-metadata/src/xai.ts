@@ -20,10 +20,10 @@ function createTokenPrice(normal: number, longContext: number) {
 }
 
 /**
- * `grok-4.5`, `grok-4.6` and `grok-4.7` accept `low`, `medium`, `high` (default) and `xhigh`.
+ * `grok-4.6` and `grok-4.7` accept `low`, `medium`, `high` (default) and `xhigh`.
  * Reasoning cannot be disabled on these models.
- * @see https://docs.x.ai/developers/model-capabilities/text/reasoning
- * @see https://docs.x.ai/developers/models/grok-4.5
+ * @see https://docs.grok.com/developers/model-capabilities/text/reasoning
+ * @see https://docs.grok.com/developers/models/grok-4.7
  */
 const GROK_THINKING_LEVELS_WITH_XHIGH = {
   minimal: "low",
@@ -34,9 +34,24 @@ const GROK_THINKING_LEVELS_WITH_XHIGH = {
 } satisfies ModelMetadata["thinkingLevels"];
 
 /**
+ * `grok-4.5` accepts `low`, `medium` and `high` (default).
+ * A request that sends `xhigh` is treated as `high`, so `max` maps to `high`.
+ * Reasoning cannot be disabled.
+ * @see https://docs.grok.com/developers/model-capabilities/text/reasoning
+ * @see https://docs.grok.com/developers/models/grok-4.5
+ */
+const GROK_4_5_THINKING_LEVELS = {
+  minimal: "low",
+  low: "low",
+  medium: "medium",
+  high: "high",
+  max: "high",
+} satisfies ModelMetadata["thinkingLevels"];
+
+/**
  * `grok-4.3` accepts `none`, `low`, `medium`, `high` and `xhigh`.
  * `none` disables reasoning. The default effort is `low`.
- * @see https://docs.x.ai/developers/models/grok-4.3
+ * @see https://docs.grok.com/developers/models/grok-4.3
  */
 const GROK_4_3_THINKING_LEVELS = {
   off: "none",
@@ -48,8 +63,8 @@ const GROK_4_3_THINKING_LEVELS = {
 } satisfies ModelMetadata["thinkingLevels"];
 
 /**
- * https://docs.x.ai/developers/pricing
- * https://docs.x.ai/developers/models
+ * https://docs.grok.com/developers/pricing
+ * https://docs.grok.com/developers/models
  */
 export const XAI_MODELS = [
   {
@@ -93,7 +108,7 @@ export const XAI_MODELS = [
     maxInputTokens: 500_000,
     //
     thinking: true,
-    thinkingLevels: GROK_THINKING_LEVELS_WITH_XHIGH,
+    thinkingLevels: GROK_4_5_THINKING_LEVELS,
   },
   {
     provider: KnownModelProvider.XAI,

@@ -121,4 +121,27 @@ describe("calcTokenCost", () => {
     expect(calcTokenCost(flash35, 1_000_000, 1_000_000)).toBeCloseTo(calcTokenCost(flash36, 1_000_000, 1_000_000), 6);
     expect(calcTokenCost(flash35, 1_000_000, 0)).toBeCloseTo(0.75, 6);
   });
+
+  test("should price Gemini 4 Carbon and the routed Argon id at the standard paid rate", () => {
+    const carbon = filterModelMetadata("gemini-4-carbon", ALL_MODELS)[0];
+    const argon = filterModelMetadata("gemini-4-argon", ALL_MODELS)[0];
+    // 1M cached input tokens at $0.20 plus 1M output tokens at $20.
+    expect(calcTokenCost(carbon, 1_000_000, 1_000_000, 1_000_000)).toBeCloseTo(20.2, 6);
+    expect(calcTokenCost(argon, 1_000_000, 1_000_000)).toBeCloseTo(calcTokenCost(carbon, 1_000_000, 1_000_000), 6);
+  });
+
+  test("should price Claude Fable 5.2 cache reads at 0.025x", () => {
+    const model = filterModelMetadata("claude-fable-5-2", ALL_MODELS)[0];
+    const mythos = filterModelMetadata("claude-mythos-5-2", ALL_MODELS)[0];
+    expect(calcTokenCost(model, 1_000_000, 1_000_000)).toBeCloseTo(48, 6);
+    expect(calcTokenCost(model, 0, 0, 1_000_000)).toBeCloseTo(0.2, 6);
+    expect(calcTokenCost(mythos, 1_000_000, 0)).toBeCloseTo(calcTokenCost(model, 1_000_000, 0), 6);
+  });
+
+  test("should price a retired Grok slug at the Grok 4.3 rate", () => {
+    const retired = filterModelMetadata("grok-3", ALL_MODELS)[0];
+    const grok43 = filterModelMetadata("grok-4.3", ALL_MODELS)[0];
+    expect(calcTokenCost(retired, 100_000, 1_000_000)).toBeCloseTo(calcTokenCost(grok43, 100_000, 1_000_000), 6);
+    expect(calcTokenCost(retired, 300_000, 0)).toBeCloseTo(0.75, 6);
+  });
 });

@@ -7,12 +7,16 @@
 import { KnownModelProvider, type ModelMetadata } from "./types.js";
 
 /**
- * https://ai.google.dev/gemini-api/docs/thinking#thinking-levels
+ * https://aistudio.google.com/docs/thinking#thinking-levels
  *
- * - Thinking Levels: Gemini 3
- * - Thinking budgets: Gemini 2
+ * Gemini 4 and Gemini 3 use thinking levels.
+ * Gemini 4 Neon and Gemini 4 Hydrogen accept `xhigh`. The wellknown level `max` maps to it.
+ * `minimal` is rejected by Gemini 4, Gemini 3.8 Flash and Gemini 3.1 Pro.
+ * It is mapped to `low`, the lowest level those models accept.
+ * `gemini-3.7-flash` is routed to `gemini-3.8-flash`, and `gemini-4-argon` is routed to
+ * `gemini-4-carbon`, so each routed id uses the levels of its target.
  */
-const GEMINI_3_THINKING_LEVELS = {
+const GEMINI_THINKING_LEVELS = {
   minimal: "minimal",
   low: "low",
   medium: "medium",
@@ -20,26 +24,100 @@ const GEMINI_3_THINKING_LEVELS = {
   max: "high",
 } satisfies ModelMetadata["thinkingLevels"];
 
-/**
- * `minimal` is rejected by Gemini 3.8 Flash and Gemini 3.1 Pro.
- * It is mapped to `low`, the lowest level those models accept.
- * `gemini-3.7-flash` is routed to `gemini-3.8-flash`, so it uses the same levels.
- */
-const GEMINI_3_THINKING_LEVELS_WITHOUT_MINIMAL = {
-  ...GEMINI_3_THINKING_LEVELS,
+const GEMINI_THINKING_LEVELS_WITHOUT_MINIMAL = {
+  ...GEMINI_THINKING_LEVELS,
   minimal: "low",
 } satisfies ModelMetadata["thinkingLevels"];
 
+/** Gemini 4 Neon and Gemini 4 Hydrogen. `minimal` is not accepted, so it maps to `low`. */
+const GEMINI_4_THINKING_LEVELS_WITH_XHIGH = {
+  minimal: "low",
+  low: "low",
+  medium: "medium",
+  high: "high",
+  max: "xhigh",
+} satisfies ModelMetadata["thinkingLevels"];
+
 /**
- * - https://ai.google.dev/gemini-api/docs/models
- * - https://ai.google.dev/gemini-api/docs/pricing
+ * - https://aistudio.google.com/docs/models
+ * - https://aistudio.google.com/docs/pricing
  *
  * The prices of `gemini-3.8-flash` and `gemini-3.6-flash` listed below are the promotional prices
  * that are valid through December 31, 2026. They will be doubled starting January 1, 2027.
  * Requests to `gemini-3.7-flash` are routed to `gemini-3.8-flash`, and requests to
  * `gemini-3.5-flash` are routed to `gemini-3.6-flash`, so those entries use the same promotional prices.
+ *
+ * Gemini 4 prices below are the standard paid tier. Cache reads are 0.05x the input price.
+ * Explicit caching is not supported. Cache writes stay free until January 12, 2027, then cost
+ * 1.25x the input price. Requests to `gemini-4-argon` route to `gemini-4-carbon` and are billed
+ * at Carbon rates. `maxOutputTokens` is the default synchronous cap of 65,536 tokens.
+ * Long decode can raise that cap to 1,048,576 tokens.
  */
 export const GOOGLE_GEMINI_MODELS = [
+  // Gemini 4
+  {
+    provider: KnownModelProvider.GOOGLE,
+    name: "gemini-4-carbon",
+    prefixes: ["gemini-4-carbon"],
+    //
+    cost1MInputTokens: 4,
+    cost1MOutputTokens: 20,
+    cost1MCachedTokens: 0.2,
+    cost1MCachedTokensWrite: 0,
+    // A non-streaming foreground call stops at 32,768 tokens. Streaming uses this cap.
+    maxOutputTokens: 65_536,
+    maxInputTokens: 1_048_576,
+    //
+    thinking: true,
+    thinkingLevels: GEMINI_THINKING_LEVELS_WITHOUT_MINIMAL,
+  },
+  {
+    provider: KnownModelProvider.GOOGLE,
+    name: "gemini-4-neon",
+    prefixes: ["gemini-4-neon"],
+    //
+    cost1MInputTokens: 3,
+    cost1MOutputTokens: 15,
+    cost1MCachedTokens: 0.15,
+    cost1MCachedTokensWrite: 0,
+    maxOutputTokens: 65_536,
+    maxInputTokens: 1_048_576,
+    //
+    thinking: true,
+    thinkingLevels: GEMINI_4_THINKING_LEVELS_WITH_XHIGH,
+  },
+  {
+    provider: KnownModelProvider.GOOGLE,
+    name: "gemini-4-hydrogen",
+    prefixes: ["gemini-4-hydrogen"],
+    //
+    cost1MInputTokens: 1.5,
+    cost1MOutputTokens: 7.5,
+    cost1MCachedTokens: 0.075,
+    cost1MCachedTokensWrite: 0,
+    maxOutputTokens: 65_536,
+    maxInputTokens: 1_048_576,
+    //
+    thinking: true,
+    thinkingLevels: GEMINI_4_THINKING_LEVELS_WITH_XHIGH,
+  },
+  // Gemini 4 Argon. Requests to this id are routed to `gemini-4-carbon`.
+  {
+    provider: KnownModelProvider.GOOGLE,
+    name: "gemini-4-argon",
+    prefixes: ["gemini-4-argon"],
+    //
+    cost1MInputTokens: 4,
+    cost1MOutputTokens: 20,
+    cost1MCachedTokens: 0.2,
+    cost1MCachedTokensWrite: 0,
+    // Same synchronous cap as Carbon, including the 32,768 non-streaming foreground limit.
+    maxOutputTokens: 65_536,
+    maxInputTokens: 1_048_576,
+    //
+    thinking: true,
+    thinkingLevels: GEMINI_THINKING_LEVELS_WITHOUT_MINIMAL,
+  },
   // Gemini 3.8
   {
     provider: KnownModelProvider.GOOGLE,
@@ -54,7 +132,7 @@ export const GOOGLE_GEMINI_MODELS = [
     maxInputTokens: 1_048_576,
     //
     thinking: true,
-    thinkingLevels: GEMINI_3_THINKING_LEVELS_WITHOUT_MINIMAL,
+    thinkingLevels: GEMINI_THINKING_LEVELS_WITHOUT_MINIMAL,
   },
   // Gemini 3.7. Requests to this id are routed to `gemini-3.8-flash`.
   {
@@ -70,7 +148,7 @@ export const GOOGLE_GEMINI_MODELS = [
     maxInputTokens: 1_048_576,
     //
     thinking: true,
-    thinkingLevels: GEMINI_3_THINKING_LEVELS_WITHOUT_MINIMAL,
+    thinkingLevels: GEMINI_THINKING_LEVELS_WITHOUT_MINIMAL,
   },
   // Gemini 3.6
   {
@@ -86,7 +164,7 @@ export const GOOGLE_GEMINI_MODELS = [
     maxInputTokens: 1_048_576,
     //
     thinking: true,
-    thinkingLevels: GEMINI_3_THINKING_LEVELS,
+    thinkingLevels: GEMINI_THINKING_LEVELS,
   },
   // Gemini 3.5
   {
@@ -102,7 +180,7 @@ export const GOOGLE_GEMINI_MODELS = [
     maxInputTokens: 1_048_576,
     //
     thinking: true,
-    thinkingLevels: GEMINI_3_THINKING_LEVELS,
+    thinkingLevels: GEMINI_THINKING_LEVELS,
   },
   {
     provider: KnownModelProvider.GOOGLE,
@@ -117,7 +195,7 @@ export const GOOGLE_GEMINI_MODELS = [
     maxInputTokens: 1_048_576,
     //
     thinking: true,
-    thinkingLevels: GEMINI_3_THINKING_LEVELS,
+    thinkingLevels: GEMINI_THINKING_LEVELS,
   },
   // Gemini 3.1
   {
@@ -142,7 +220,7 @@ export const GOOGLE_GEMINI_MODELS = [
     maxInputTokens: 1_048_576,
     //
     thinking: true,
-    thinkingLevels: GEMINI_3_THINKING_LEVELS_WITHOUT_MINIMAL,
+    thinkingLevels: GEMINI_THINKING_LEVELS_WITHOUT_MINIMAL,
   },
   {
     provider: KnownModelProvider.GOOGLE,
@@ -157,7 +235,7 @@ export const GOOGLE_GEMINI_MODELS = [
     maxInputTokens: 1_048_576,
     //
     thinking: true,
-    thinkingLevels: GEMINI_3_THINKING_LEVELS,
+    thinkingLevels: GEMINI_THINKING_LEVELS,
   },
   // Gemini 3
   {
@@ -173,6 +251,6 @@ export const GOOGLE_GEMINI_MODELS = [
     maxInputTokens: 1_048_576,
     //
     thinking: true,
-    thinkingLevels: GEMINI_3_THINKING_LEVELS,
+    thinkingLevels: GEMINI_THINKING_LEVELS,
   },
 ] as const satisfies ModelMetadata[];

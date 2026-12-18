@@ -54,7 +54,7 @@ export type ModelMetadata = {
   //
   /**
    * Google Thinking budgets
-   * @see https://ai.google.dev/gemini-api/docs/thinking#set-budget
+   * @see https://aistudio.google.com/docs/thinking#thinking-levels
    * @see https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking
    */
   thinkingBudgets?: Readonly<[min: number, max: number]>;

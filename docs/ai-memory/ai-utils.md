@@ -45,11 +45,13 @@ Two mutually exclusive mechanisms are supported by the models:
 
 1. **Thinking level** — a text value written into `reasoning_effort` (OpenAI), `output_config.effort`
    (Anthropic) or `thinkingConfig.thinkingLevel` (Gemini 3+). Declared by `ModelMetadata.thinkingLevels`
-   and `ModelMetadata.thinkingLevelProps`. Gemini 3.8 Flash and Gemini 3.1 Pro reject `minimal`
-   (it is sent as `low`). `gemini-3.7-flash` is routed to Gemini 3.8 Flash and uses the same levels.
-   `grok-4.5` and later accept `xhigh`, which the wellknown level `max` maps to. `grok-4.3` also
-   accepts `xhigh`, and its `off` level is sent as `none`. Claude's `xhigh` effort has no wellknown
-   level; `max` maps to Claude's `max`.
+   and `ModelMetadata.thinkingLevelProps`. Gemini 4 Carbon, Gemini 4 Argon, Gemini 3.8 Flash and
+   Gemini 3.1 Pro reject `minimal` (it is sent as `low`). Gemini 4 Neon and Gemini 4 Hydrogen accept
+   `xhigh`, which `max` maps to. `gemini-4-argon` is routed to Gemini 4 Carbon and uses the same levels.
+   `gemini-3.7-flash` is routed to Gemini 3.8 Flash and uses the same levels.
+   `grok-4.6` and `grok-4.7` accept `xhigh`, which the wellknown level `max` maps to. On `grok-4.5`,
+   `xhigh` is treated as `high`, so `max` maps to `high`. `grok-4.3` accepts `xhigh`, and its `off`
+   level is sent as `none`. Claude's `xhigh` effort has no wellknown level; `max` maps to Claude's `max`.
 2. **Thinking budget** — a token count written into `thinking.budget_tokens` (Anthropic) or
    `thinkingConfig.thinkingBudget` (Gemini 2). It is used only when the model doesn't accept a
    thinking level. The number is produced by `calcThinkingBudget` from
